@@ -12,6 +12,16 @@ class BankServices {
       'icon': '$_bankLogoPath/alpha_morgan.png',
     },
     {'id': 'citi', 'name': 'Citibank Ltd', 'icon': '$_bankLogoPath/citi.png'},
+    {
+      'id': 'eco',
+      'name': 'Ecobank Plc',
+      'icon': '$_bankLogoPath/eco.png'
+    },
+    {
+      'id': 'fidelity',
+      'name': 'Fidelity Bank Plc',
+      'icon': '$_bankLogoPath/fidelity.png'
+    },
   ];
   String getNameById(String id) {
     final bankLocation = bankList.firstWhere((bank) => bank['id'] == id);

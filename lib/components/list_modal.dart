@@ -62,7 +62,7 @@ class ListModal {
                                 ...modalValue.map((value) {
                                   return ListTile(
                                     leading: ClipRRect(
-                                      borderRadius: BorderRadius.circular(8.0),
+                                      borderRadius: BorderRadius.circular(20.0),
                                       child: Image.asset(
                                         value['icon'],
                                         width: 32,
