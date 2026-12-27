@@ -163,6 +163,7 @@ void transactionModal(
                           context,
                           Icons.check_circle_outline,
                           Color(0xFF9AA4FF),
+                          "Budget $titleComp added successfully!",
                           5,
                         );
                       },

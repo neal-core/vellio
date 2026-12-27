@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_windowmanager_plus/flutter_windowmanager_plus.dart';
 import 'package:vellio/components/forward_arrow.dart';
 import 'package:vellio/components/list_modal.dart';
+import 'package:vellio/components/ln_snackbar.dart';
 import 'package:vellio/components/settings_tile.dart';
 import 'package:vellio/screens/settings_card.dart';
 import 'package:vellio/services/bank_services.dart';
@@ -31,21 +33,7 @@ class _SettingsState extends State<SettingsScreen> {
   String importedCurrencyValueFormat = 'standard';
   String importedBank = 'access';
   bool importedCalculateFees = false;
-  Future<void> saveSettings() async {
-    Map<String, dynamic> data = {
-      "appLock": appLockValue,
-      "privacyMode": privacyModeValue,
-      "currencyValue": currencyFormatValue,
-      "appTheme": appTheme,
-      "bank": selectedBank,
-      "calculateFees": calculateFees,
-    };
-    final FileManager fileManager = FileManager(
-      fileName: "stn-dt",
-      keyName: "stn-key",
-    );
-    await fileManager.writeFile(data, DataTypes.settings);
-  }
+  bool _isSaving = false;
 
   late bool appLockValue = importedAppLockValue;
   late bool privacyModeValue = importedPrivacyModeValue;
@@ -63,6 +51,40 @@ class _SettingsState extends State<SettingsScreen> {
       selectedBank != importedBank ||
       calculateFees != importedCalculateFees;
 
+  Future<void> saveSettings() async {
+    if (!unsavedChanges || _isSaving) return;
+   setState(() => _isSaving = true);
+    try {
+      Map<String, dynamic> data = {
+        "app_lock": appLockValue,
+        "privacy_mode": privacyModeValue,
+        "currency_value": currencyFormatValue,
+        "app_theme": appTheme,
+        "bank": selectedBank,
+        "calculate_fees": calculateFees,
+      };
+      final FileManager fileManager = FileManager(
+        fileName: "stn-dt",
+        keyName: "stn-key",
+      );
+      await fileManager.writeFile(data, DataTypes.settings);
+
+      setState(() {});
+      await retrieveSettings();
+      resetSettings();
+      setState(() {});
+      if (!mounted) return;
+      lnSnackBar(context, Icons.check_circle_outline, Color(0xFF9AA4FF), "Settings saved successfully!", 5);
+    } catch (e) {
+      if (!mounted) return;
+      lnSnackBar(context, Icons.cancel_outlined, Color(0xFFF70808), "Unable to save settings", 5);
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
+    }
+  }
+
   Future<void> retrieveSettings() async {
     final FileManager fileManager = FileManager(
       fileName: "stn-dt",
@@ -71,10 +93,10 @@ class _SettingsState extends State<SettingsScreen> {
     final Map<String, dynamic> data = await fileManager.readFile();
     if (data.isNotEmpty) {
       setState(() {
-        importedAppLockValue = data['appLock'];
-        importedPrivacyModeValue = data['privacyMode'];
-        importedCurrencyValueFormat = data['currencyValue'];
-        importedAppTheme = data['appTheme'] ?? "system";
+        importedAppLockValue = data['app_lock'];
+        importedPrivacyModeValue = data['privacy_mode'];
+        importedCurrencyValueFormat = data['currency_value'];
+        importedAppTheme = data['app_theme'] ?? "system";
         importedBank = data['bank'] ?? 'access';
       });
       print("Data: $data");

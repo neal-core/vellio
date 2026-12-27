@@ -1,3 +1,6 @@
+import 'dart:isolate';
+
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:vellio/components/quick_action_button.dart';
@@ -6,6 +9,9 @@ import 'package:vellio/components/transaction_card.dart';
 import 'package:vellio/components/transaction_dialog.dart';
 import 'package:vellio/data/transaction_data.dart';
 import 'package:vellio/screens/settings_screen.dart';
+import 'package:vellio/services/background_updates.dart';
+import 'package:vellio/services/bank_services.dart';
+import 'package:vellio/services/file_manager.dart';
 import 'package:vellio/services/onboarding_data_manager.dart';
 
 class Dashboard extends StatefulWidget {
@@ -15,17 +21,30 @@ class Dashboard extends StatefulWidget {
 }
 
 class _DashboardState extends State<Dashboard> {
+  Isolate? worker;
+  final receivePort = ReceivePort();
   late Future<Map<String, dynamic>> obData;
   late String username = "...";
   late String amount = "0.0";
+  late String formattedAmount = "";
   List<String> cats = [];
   void fetchUserData() async {
     final OnboardingDataManager dataManager = OnboardingDataManager();
+    final FileManager fileManager = FileManager(fileName: "stn-dt", keyName: "stn-key");
+    final settingsData = await fileManager.readFile();
+    final BankServices bankServices = BankServices();
     Map<String, dynamic> userdata = await dataManager.readFile() ?? {};
     final String tempHolder = userdata['name'] as String;
     username = tempHolder.split(" ")[0];
-    final double tempBudget = userdata['budget'];
-    amount = NumberFormat('#,###.##').format(tempBudget);
+    print("Username is $username");
+    /*final double tempBudget = userdata['budget'];
+    final String format = settingsData['currency_value'] ?? "standard";
+    if (mounted) {
+      setState(() {
+        amount = bankServices.formatAmount(tempBudget, format);
+      });
+    }*/
+    // amount = bankServices.formatAmount(tempBudget, format);
   }
 
   @override
@@ -33,6 +52,31 @@ class _DashboardState extends State<Dashboard> {
     super.initState();
     obData = fetchObData();
     fetchUserData();
+    startWorker();
+  }
+
+  @override
+  void dispose() {
+    worker?.kill(priority: Isolate.immediate);
+    receivePort.close();
+    super.dispose();
+
+  }
+
+  Future<void> startWorker() async {
+    final BackgroundUpdates backgroundUpdates = BackgroundUpdates();
+    final BankServices bankServices = BankServices();
+    RootIsolateToken rootToken = RootIsolateToken.instance!;
+    worker = await Isolate.spawn(backgroundUpdates.settingsData, [receivePort.sendPort, rootToken]);
+    receivePort.listen((data) {
+      final List<String> dataSplit = data.split("--");
+      final format = dataSplit[0];
+      final value = double.parse(dataSplit[1]);
+      if (!mounted) return;
+      setState(() {
+        amount = bankServices.formatAmount(value, format);
+      });
+    });
   }
 
   Future<Map<String, dynamic>> fetchObData() async {
@@ -104,19 +148,20 @@ class _DashboardState extends State<Dashboard> {
                         borderRadius: BorderRadius.circular(12.0),
                       ),
                       child: IconButton(
-                        onPressed: () {
+                        onPressed: () async {
                           final SettingsDialog settingsClass = SettingsDialog(
                             initSize: 0.6,
                             minSize: 0.4,
                             maxSize: 0.95,
                           );
                           // settingsClass.showDialog(context);
-                          Navigator.push(
+                          final upd = await Navigator.push(
                             context,
                             MaterialPageRoute(
                               builder: (context) => SettingsScreen(),
                             ),
                           );
+                          if (upd == true) fetchUserData();
                         },
                         icon: Icon(
                           Icons.settings_outlined,
