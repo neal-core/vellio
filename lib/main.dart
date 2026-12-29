@@ -17,7 +17,6 @@ Future<bool> authenticateUser() async {
   try {
     return await auth.authenticate(localizedReason: "Authenticate to open Vellio", biometricOnly: false, sensitiveTransaction: true);
   } catch (e) {
-    print("Error: $e");
     return false;
   }
 }
