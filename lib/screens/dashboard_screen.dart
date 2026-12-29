@@ -11,7 +11,6 @@ import 'package:vellio/data/transaction_data.dart';
 import 'package:vellio/screens/settings_screen.dart';
 import 'package:vellio/services/background_updates.dart';
 import 'package:vellio/services/bank_services.dart';
-import 'package:vellio/services/file_manager.dart';
 import 'package:vellio/services/onboarding_data_manager.dart';
 
 class Dashboard extends StatefulWidget {
