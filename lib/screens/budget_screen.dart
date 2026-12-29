@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+// import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:vellio/components/input_field.dart';
 import 'package:vellio/components/ln_snackbar.dart';
@@ -133,7 +134,13 @@ class _BudgetState extends State<BudgetScreen> {
                           ),
                         ),
                       );*/
-                      lnSnackBar(context, Icons.check_circle_outline, Color(0xFF9AA4FF), "Budget saved successfully!", 5);
+                      lnSnackBar(
+                        context,
+                        Icons.check_circle_outline,
+                        Color(0xFF9AA4FF),
+                        "Budget saved successfully!",
+                        5,
+                      );
                       storeOBData(double.parse(finalBudget));
                       if (context.mounted) {
                         Navigator.pushAndRemoveUntil(

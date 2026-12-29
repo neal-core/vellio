@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+// import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vellio/services/color_manager.dart';
 
 class SettingsTile extends StatelessWidget {

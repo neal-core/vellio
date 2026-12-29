@@ -14,36 +14,33 @@ class BankServices {
       'icon': '$_bankLogoPath/alpha_morgan.png',
     },
     {'id': 'citi', 'name': 'Citibank Ltd', 'icon': '$_bankLogoPath/citi.png'},
-    {
-      'id': 'eco',
-      'name': 'Ecobank Plc',
-      'icon': '$_bankLogoPath/eco.png'
-    },
+    {'id': 'eco', 'name': 'Ecobank Plc', 'icon': '$_bankLogoPath/eco.png'},
     {
       'id': 'fidelity',
       'name': 'Fidelity Bank Plc',
-      'icon': '$_bankLogoPath/fidelity.png'
+      'icon': '$_bankLogoPath/fidelity.png',
     },
     {
       'id': 'first',
       'name': 'First Bank Nigeria Ltd',
-      'icon': '$_bankLogoPath/first_bank.png'
+      'icon': '$_bankLogoPath/first_bank.png',
     },
     {
       'id': 'fcmb',
       'name': 'First City Monument Bank',
-      'icon': '$_bankLogoPath/fcmb.png'
+      'icon': '$_bankLogoPath/fcmb.png',
     },
     {
       'id': 'globus',
       'name': 'Globus Bank Ltd',
-      'icon': '$_bankLogoPath/globus.png'
-    }
+      'icon': '$_bankLogoPath/globus.png',
+    },
   ];
   String getNameById(String id) {
     final bankLocation = bankList.firstWhere((bank) => bank['id'] == id);
     return bankLocation['name'];
   }
+
   String formatAmount(double amount, String format) {
     switch (format) {
       case "standard":
@@ -54,7 +51,6 @@ class BankServices {
         return NumberFormat("#,##0").format(amount);
       default:
         return NumberFormat("#,##0.00").format(amount);
-
     }
   }
 }

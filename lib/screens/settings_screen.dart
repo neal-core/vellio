@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_windowmanager_plus/flutter_windowmanager_plus.dart';
+// import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vellio/components/forward_arrow.dart';
 import 'package:vellio/components/list_modal.dart';
 import 'package:vellio/components/ln_snackbar.dart';
@@ -53,7 +53,7 @@ class _SettingsState extends State<SettingsScreen> {
 
   Future<void> saveSettings() async {
     if (!unsavedChanges || _isSaving) return;
-   setState(() => _isSaving = true);
+    setState(() => _isSaving = true);
     try {
       Map<String, dynamic> data = {
         "app_lock": appLockValue,
@@ -74,10 +74,22 @@ class _SettingsState extends State<SettingsScreen> {
       resetSettings();
       setState(() {});
       if (!mounted) return;
-      lnSnackBar(context, Icons.check_circle_outline, Color(0xFF9AA4FF), "Settings saved successfully!", 5);
+      lnSnackBar(
+        context,
+        Icons.check_circle_outline,
+        Color(0xFF9AA4FF),
+        "Settings saved successfully!",
+        5,
+      );
     } catch (e) {
       if (!mounted) return;
-      lnSnackBar(context, Icons.cancel_outlined, Color(0xFFF70808), "Unable to save settings", 5);
+      lnSnackBar(
+        context,
+        Icons.cancel_outlined,
+        Color(0xFFF70808),
+        "Unable to save settings",
+        5,
+      );
     } finally {
       if (mounted) {
         setState(() => _isSaving = false);
@@ -99,7 +111,6 @@ class _SettingsState extends State<SettingsScreen> {
         importedAppTheme = data['app_theme'] ?? "system";
         importedBank = data['bank'] ?? 'access';
       });
-      print("Data: $data");
     } else {
       setState(() {
         importedPrivacyModeValue = false;
@@ -108,7 +119,6 @@ class _SettingsState extends State<SettingsScreen> {
         importedAppTheme = "system";
         importedBank = 'access';
       });
-      print("No data found");
     }
     setState(() {});
   }

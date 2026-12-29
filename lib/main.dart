@@ -1,6 +1,6 @@
-import "package:flutter/material.dart";
+// import "package:flutter/material.dart";
+import 'package:material_ui/material_ui.dart';
 import "package:flutter_windowmanager_plus/flutter_windowmanager_plus.dart";
-import "package:vellio/executors/sms_executor.dart";
 import "package:vellio/screens/dashboard_screen.dart";
 import "package:vellio/screens/name_input_screen.dart";
 import "package:vellio/services/file_manager.dart";
@@ -11,7 +11,10 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final OnboardingDataManager datamanager = OnboardingDataManager();
   final userdata = await datamanager.readFile();
-  final FileManager fileManager = FileManager(fileName: "stn-dt", keyName: "stn-key");
+  final FileManager fileManager = FileManager(
+    fileName: "stn-dt",
+    keyName: "stn-key",
+  );
   final data = await fileManager.readFile();
   late bool appLock = data['app_lock'] ?? false;
   bool syncComplete = userdata != null ? true : false;

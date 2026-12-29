@@ -1,7 +1,8 @@
 import 'dart:isolate';
 
 import 'package:flutter/services.dart';
-import 'package:flutter/material.dart';
+// import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:vellio/components/quick_action_button.dart';
 import 'package:vellio/components/settings_dialog.dart';
@@ -30,13 +31,13 @@ class _DashboardState extends State<Dashboard> {
   List<String> cats = [];
   void fetchUserData() async {
     final OnboardingDataManager dataManager = OnboardingDataManager();
-    final FileManager fileManager = FileManager(fileName: "stn-dt", keyName: "stn-key");
-    final settingsData = await fileManager.readFile();
-    final BankServices bankServices = BankServices();
+    final FileManager fileManager = FileManager(
+      fileName: "stn-dt",
+      keyName: "stn-key",
+    );
     Map<String, dynamic> userdata = await dataManager.readFile() ?? {};
     final String tempHolder = userdata['name'] as String;
-    username = tempHolder.split(" ")[0];
-    print("Username is $username");
+    setState(() => username = tempHolder.split(" ")[0]);
     /*final double tempBudget = userdata['budget'];
     final String format = settingsData['currency_value'] ?? "standard";
     if (mounted) {
@@ -60,14 +61,16 @@ class _DashboardState extends State<Dashboard> {
     worker?.kill(priority: Isolate.immediate);
     receivePort.close();
     super.dispose();
-
   }
 
   Future<void> startWorker() async {
     final BackgroundUpdates backgroundUpdates = BackgroundUpdates();
     final BankServices bankServices = BankServices();
     RootIsolateToken rootToken = RootIsolateToken.instance!;
-    worker = await Isolate.spawn(backgroundUpdates.settingsData, [receivePort.sendPort, rootToken]);
+    worker = await Isolate.spawn(backgroundUpdates.settingsData, [
+      receivePort.sendPort,
+      rootToken,
+    ]);
     receivePort.listen((data) {
       final List<String> dataSplit = data.split("--");
       final format = dataSplit[0];
@@ -149,19 +152,12 @@ class _DashboardState extends State<Dashboard> {
                       ),
                       child: IconButton(
                         onPressed: () async {
-                          final SettingsDialog settingsClass = SettingsDialog(
-                            initSize: 0.6,
-                            minSize: 0.4,
-                            maxSize: 0.95,
-                          );
-                          // settingsClass.showDialog(context);
-                          final upd = await Navigator.push(
+                          await Navigator.push(
                             context,
                             MaterialPageRoute(
                               builder: (context) => SettingsScreen(),
                             ),
                           );
-                          if (upd == true) fetchUserData();
                         },
                         icon: Icon(
                           Icons.settings_outlined,

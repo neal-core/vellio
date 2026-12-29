@@ -38,7 +38,6 @@ class FileManager {
       case DataTypes.transactional:
         mode = "append";
     }
-    ;
     final iv = enc.IV.fromSecureRandom(16);
     final encodedData = jsonEncode(data);
     final encrypter = enc.Encrypter(enc.AES(key, mode: enc.AESMode.cbc));
