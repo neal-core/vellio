@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:vellio/components/quick_action_button.dart';
-import 'package:vellio/components/settings_dialog.dart';
 import 'package:vellio/components/transaction_card.dart';
 import 'package:vellio/components/transaction_dialog.dart';
 import 'package:vellio/data/transaction_data.dart';
@@ -31,10 +30,6 @@ class _DashboardState extends State<Dashboard> {
   List<String> cats = [];
   void fetchUserData() async {
     final OnboardingDataManager dataManager = OnboardingDataManager();
-    final FileManager fileManager = FileManager(
-      fileName: "stn-dt",
-      keyName: "stn-key",
-    );
     Map<String, dynamic> userdata = await dataManager.readFile() ?? {};
     final String tempHolder = userdata['name'] as String;
     setState(() => username = tempHolder.split(" ")[0]);

@@ -5,7 +5,8 @@
 // gestures. You can also use WidgetTester to find child widgets in the widget
 // tree, read text, and verify that the values of widget properties are correct.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+// import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vellio/components/submit_button.dart';
 
@@ -61,9 +62,18 @@ void main() {
     await tester.tap(find.textContaining("Continue"));
     await tester.pumpAndSettle();
   });
-  testWidgets("The track methods behave accordingly", (WidgetTester tester) async {
+  testWidgets("The track methods behave accordingly", (
+    WidgetTester tester,
+  ) async {
     await tester.binding.setSurfaceSize(const Size(800, 1000));
-    await tester.pumpWidget(const MaterialApp(home: TrackMethodScreen(name: "Test", selectedCategories: ["Groceries", "ENT", "Transport"])));
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: TrackMethodScreen(
+          name: "Test",
+          selectedCategories: ["Groceries", "ENT", "Transport"],
+        ),
+      ),
+    );
     ElevatedButton sub = tester.widget(find.byType(ElevatedButton));
     expect(sub.onPressed, isNull, reason: "No method has been selected");
     await tester.tap(find.textContaining("Simple Manual Logging"));

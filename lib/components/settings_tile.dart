@@ -44,11 +44,11 @@ class SettingsTile extends StatelessWidget {
           ? Switch(
               value: trailingValue ?? false,
               onChanged: trailingFn ?? (val) {},
-              trackColor: MaterialStateProperty.resolveWith((states) {
-                if (states.contains(MaterialState.selected)) {
+              trackColor: WidgetStateColor.resolveWith((states) {
+                if (states.contains(WidgetState.selected)) {
                   return colorManager.themeColSet(0xFF7D70C9, 0xFF7D70C9);
                 }
-                return Colors.grey[800];
+                return Color(0xFF3A3939);
               }),
             )
           : trailingWidget,
