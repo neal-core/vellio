@@ -1,9 +1,11 @@
-import 'package:flutter/material.dart';
+// import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 void lnSnackBar(
   BuildContext ctx,
   IconData icon,
   Color iconColor,
+  String text,
   int duration,
 ) {
   bool isDark = Theme.of(ctx).brightness == Brightness.dark;
@@ -23,7 +25,8 @@ void lnSnackBar(
           Icon(icon, color: iconColor),
           const SizedBox(width: 12),
           Text(
-            "Budget saved successfully!",
+            // "Budget saved successfully!",
+            text,
             style: Theme.of(ctx).textTheme.titleSmall?.copyWith(
               // color: const Color(0xFFCCD2FF),
               fontWeight: FontWeight.w600,

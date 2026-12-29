@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+// import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:vellio/components/input_field.dart';
@@ -8,7 +9,6 @@ import 'package:vellio/components/submit_button.dart';
 import 'package:vellio/data/transaction_data.dart';
 
 enum TransactionType { income, expense }
-
 
 final List<String> months = [
   'Jan',
@@ -24,7 +24,6 @@ final List<String> months = [
   'Nov',
   'Dec',
 ];
-
 
 void transactionModal(
   BuildContext context,
@@ -87,7 +86,9 @@ void transactionModal(
                     ),
                     SizedBox(height: 20),
                     LNInput(
-                      hintText: transactionType == TransactionType.expense ? "e.g. Groceries" : "e.g. Salary",
+                      hintText: transactionType == TransactionType.expense
+                          ? "e.g. Groceries"
+                          : "e.g. Salary",
                       labelText: "Title",
                       keyboardType: TextInputType.text,
                       textController: titleController,
@@ -151,7 +152,9 @@ void transactionModal(
                           'title': title,
                           'amount': amount,
                           'isDebit': transactionType == TransactionType.expense,
-                          'category': transactionType == TransactionType.expense ? expIdLocate(selectedCategory!) : incIdLocate(selectedCategory!),
+                          'category': transactionType == TransactionType.expense
+                              ? expIdLocate(selectedCategory!)
+                              : incIdLocate(selectedCategory!),
                           'time':
                               "${months[currentTime.month - 1]} ${currentTime.day}, ${currentTime.year}, $formattedDate",
                         };
@@ -161,6 +164,7 @@ void transactionModal(
                           context,
                           Icons.check_circle_outline,
                           Color(0xFF9AA4FF),
+                          "Budget $titleComp added successfully!",
                           5,
                         );
                       },

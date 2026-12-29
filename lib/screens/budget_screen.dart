@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
+// import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:vellio/components/input_field.dart';
+import 'package:vellio/components/ln_snackbar.dart';
 import 'package:vellio/components/submit_button.dart';
 import 'package:vellio/screens/dashboard_screen.dart';
 import 'package:vellio/services/onboarding_data_manager.dart';
@@ -98,7 +100,7 @@ class _BudgetState extends State<BudgetScreen> {
                   height: 60,
                   child: LNSubmitButton(
                     submit: () async {
-                      ScaffoldMessenger.of(context).showSnackBar(
+                      /*ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           backgroundColor: const Color(0xFF2F3150),
                           elevation: 10,
@@ -131,6 +133,13 @@ class _BudgetState extends State<BudgetScreen> {
                             ],
                           ),
                         ),
+                      );*/
+                      lnSnackBar(
+                        context,
+                        Icons.check_circle_outline,
+                        Color(0xFF9AA4FF),
+                        "Budget saved successfully!",
+                        5,
                       );
                       storeOBData(double.parse(finalBudget));
                       if (context.mounted) {

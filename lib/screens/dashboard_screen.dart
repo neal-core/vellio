@@ -1,9 +1,16 @@
-import 'package:flutter/material.dart';
+import 'dart:isolate';
+
+import 'package:flutter/services.dart';
+// import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:vellio/components/quick_action_button.dart';
 import 'package:vellio/components/transaction_card.dart';
 import 'package:vellio/components/transaction_dialog.dart';
 import 'package:vellio/data/transaction_data.dart';
+import 'package:vellio/screens/settings_screen.dart';
+import 'package:vellio/services/background_updates.dart';
+import 'package:vellio/services/bank_services.dart';
 import 'package:vellio/services/onboarding_data_manager.dart';
 
 class Dashboard extends StatefulWidget {
@@ -13,17 +20,26 @@ class Dashboard extends StatefulWidget {
 }
 
 class _DashboardState extends State<Dashboard> {
+  Isolate? worker;
+  final receivePort = ReceivePort();
   late Future<Map<String, dynamic>> obData;
   late String username = "...";
   late String amount = "0.0";
+  late String formattedAmount = "";
   List<String> cats = [];
   void fetchUserData() async {
     final OnboardingDataManager dataManager = OnboardingDataManager();
     Map<String, dynamic> userdata = await dataManager.readFile() ?? {};
     final String tempHolder = userdata['name'] as String;
-    username = tempHolder.split(" ")[0];
-    final double tempBudget = userdata['budget'];
-    amount = NumberFormat('#,###.##').format(tempBudget);
+    setState(() => username = tempHolder.split(" ")[0]);
+    /*final double tempBudget = userdata['budget'];
+    final String format = settingsData['currency_value'] ?? "standard";
+    if (mounted) {
+      setState(() {
+        amount = bankServices.formatAmount(tempBudget, format);
+      });
+    }*/
+    // amount = bankServices.formatAmount(tempBudget, format);
   }
 
   @override
@@ -31,6 +47,33 @@ class _DashboardState extends State<Dashboard> {
     super.initState();
     obData = fetchObData();
     fetchUserData();
+    startWorker();
+  }
+
+  @override
+  void dispose() {
+    worker?.kill(priority: Isolate.immediate);
+    receivePort.close();
+    super.dispose();
+  }
+
+  Future<void> startWorker() async {
+    final BackgroundUpdates backgroundUpdates = BackgroundUpdates();
+    final BankServices bankServices = BankServices();
+    RootIsolateToken rootToken = RootIsolateToken.instance!;
+    worker = await Isolate.spawn(backgroundUpdates.settingsData, [
+      receivePort.sendPort,
+      rootToken,
+    ]);
+    receivePort.listen((data) {
+      final List<String> dataSplit = data.split("--");
+      final format = dataSplit[0];
+      final value = double.parse(dataSplit[1]);
+      if (!mounted) return;
+      setState(() {
+        amount = bankServices.formatAmount(value, format);
+      });
+    });
   }
 
   Future<Map<String, dynamic>> fetchObData() async {
@@ -102,7 +145,14 @@ class _DashboardState extends State<Dashboard> {
                         borderRadius: BorderRadius.circular(12.0),
                       ),
                       child: IconButton(
-                        onPressed: () {},
+                        onPressed: () async {
+                          await Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => SettingsScreen(),
+                            ),
+                          );
+                        },
                         icon: Icon(
                           Icons.settings_outlined,
                           color: Theme.of(context).textTheme.titleMedium?.color,
@@ -195,11 +245,15 @@ class _DashboardState extends State<Dashboard> {
                                 ? Color(0xFF10B981)
                                 : Color(0xFF427467),
                             subFn: () {
-                              transactionModal(context, TransactionType.income, (saveData) {
-                                setState(() {
-                                  myTransactions.insert(0, saveData);
-                                });
-                              });
+                              transactionModal(
+                                context,
+                                TransactionType.income,
+                                (saveData) {
+                                  setState(() {
+                                    myTransactions.insert(0, saveData);
+                                  });
+                                },
+                              );
                             },
                           ),
                         ],
@@ -241,7 +295,9 @@ class _DashboardState extends State<Dashboard> {
                 final bool isDebit = transaction["isDebit"];
                 final String title = transaction["title"];
                 final String time = transaction["time"];
-                final String category = isDebit ? expNameLocate(transaction['category']) : incNameLocate(transaction['category']);
+                final String category = isDebit
+                    ? expNameLocate(transaction['category'])
+                    : incNameLocate(transaction['category']);
                 final String amountStr =
                     "${isDebit ? '-' : '+'}₦${NumberFormat('#,###.##').format(transaction['amount'])}";
 

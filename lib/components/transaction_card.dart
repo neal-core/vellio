@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+// import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vellio/components/transaction_dialog.dart';
 
 class TransactionCard extends StatelessWidget {
@@ -67,7 +68,9 @@ class TransactionCard extends StatelessWidget {
                     category,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
                       fontSize: 12,
-                      color: isDark ? Color(0xFFD3CBCB) : Theme.of(context).textTheme.labelSmall?.color,
+                      color: isDark
+                          ? Color(0xFFD3CBCB)
+                          : Theme.of(context).textTheme.labelSmall?.color,
                       fontWeight: FontWeight.w600,
                       fontStyle: FontStyle.italic,
                     ),
