@@ -43,6 +43,7 @@ class _BudgetState extends State<BudgetScreen> {
       categories: widget.selectedCategories,
       trackMethod: widget.selectedMethod,
       budget: budget,
+      balance: budget,
     );
   }
 

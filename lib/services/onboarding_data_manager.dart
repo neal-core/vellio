@@ -28,6 +28,7 @@ class OnboardingDataManager {
     required List<String> categories,
     required String trackMethod,
     required double budget,
+    required double balance,
   }) async {
     final key = await _getKey();
     final iv = enc.IV.fromSecureRandom(16);
@@ -36,6 +37,7 @@ class OnboardingDataManager {
       'categories': categories,
       'track_method': trackMethod,
       'budget': budget,
+      'balance': balance,
     };
     String jsonItems = jsonEncode(obItems);
     final encrypter = enc.Encrypter(enc.AES(key, mode: enc.AESMode.cbc));

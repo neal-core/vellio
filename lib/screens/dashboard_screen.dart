@@ -74,10 +74,19 @@ class _DashboardState extends State<Dashboard> {
 
   Future<void> addTransaction(Map<String, dynamic> data) async {
     final FileManager fileManager = FileManager(fileName: "trnsc-dt", keyName: "trnsc-key");
-    final categoryName = data['isDebit'] ? expNameLocate(data['category']) : incNameLocate(data['category']);
-    data['category'] = categoryName;
+    final OnboardingDataManager dataManager = OnboardingDataManager();
+    final Map<String, dynamic> transactionData = data;
+    final categoryName = transactionData['isDebit'] ? expNameLocate(transactionData['category']) : incNameLocate(transactionData['category']);
+    transactionData['category'] = categoryName;
 
-    await fileManager.addTransaction(data);
+    await fileManager.addTransaction(transactionData);
+    final Map<String, dynamic>? userData = await dataManager.readFile();
+    if (userData != null) {
+      final double balance = (userData['balance'] as num?)?.toDouble() ?? (userData['budget'] as num?)?.toDouble() ?? 0.00;
+      final double amt = (data['amount'] as num).toDouble();
+      final double newBal = data['isDebit'] ? (balance - amt) : (balance + amt);
+      await dataManager.writeFile(name: userData['name'] as String, categories: List<String>.from(userData['categories'] ?? []), trackMethod: userData['track_method'] as String, budget: (userData['budget'] as num).toDouble(), balance: newBal);
+    }
     final List<Map<String, dynamic>>? dataFetched = await fileManager.readFile();
     if (dataFetched != null) {
       for (var item in dataFetched) {
