@@ -61,7 +61,42 @@ class FileManager {
       enc.Encrypted.from64(payload[1]),
       iv: iv,
     );
-    final decodedData = jsonDecode(extractedData);
-    return decodedData;
+    switch (fileName) {
+      case "stn-dt":
+        final decodedData = jsonDecode(extractedData);
+        return Map<String, dynamic>.from(decodedData);
+      case "trnsc-dt":
+        final decodedData = jsonDecode(extractedData);
+        return List<Map<String, dynamic>>.from(
+          decodedData.map((item) => Map<String, dynamic>.from(item as Map))
+        );
+      default:
+        return null;
+    }
+  }
+  Future<void> addTransaction(Map<String, dynamic> data) async {
+    final file = await getFile;
+    final key = await getKey;
+    final encrypter = enc.Encrypter(enc.AES(key, mode: enc.AESMode.cbc));
+    List<dynamic> currentTransactions = [];
+    if (await file.exists()) {
+      final initialData = await file.readAsString();
+      if (initialData.isNotEmpty) {
+        try {
+          final List<String> payload = initialData.split(":");
+          final iv = enc.IV.fromBase64(payload[0]);
+          final encryptedData = encrypter.decrypt(enc.Encrypted.fromBase64(payload[1]), iv: iv);
+          currentTransactions = jsonDecode(encryptedData);
+        } catch (e) {
+          currentTransactions = [];
+        }
+      }
+    }
+    currentTransactions.insert(0, data);
+    final iv = enc.IV.fromSecureRandom(16);
+    final String encodedData = jsonEncode(currentTransactions);
+    final encryptedData = encrypter.encrypt(encodedData, iv: iv);
+    final payload = "${iv.base64}:${encryptedData.base64}";
+    await file.writeAsString(payload, mode: FileMode.writeOnly);
   }
 }

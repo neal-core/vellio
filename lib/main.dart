@@ -97,7 +97,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       return MaterialApp(title: "Vellio", theme: lightTheme, darkTheme: darkTheme, themeMode: currentMode, home: widget.syncComplete ? const Dashboard() : const NameInput(), initialRoute: '/', builder: (context, child) {
         return Stack(children: [
           child!,
-          if (_isLocked) Positioned(child: LockScreen(onUnlock: _triggerReAuth))
+          if (_isLocked) Positioned.fill(child: LockScreen(onUnlock: _triggerReAuth))
         ],);
       },);
     });

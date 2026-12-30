@@ -11,6 +11,7 @@ import 'package:vellio/data/transaction_data.dart';
 import 'package:vellio/screens/settings_screen.dart';
 import 'package:vellio/services/background_updates.dart';
 import 'package:vellio/services/bank_services.dart';
+import 'package:vellio/services/file_manager.dart';
 import 'package:vellio/services/onboarding_data_manager.dart';
 
 class Dashboard extends StatefulWidget {
@@ -26,20 +27,14 @@ class _DashboardState extends State<Dashboard> {
   late String username = "...";
   late String amount = "0.0";
   late String formattedAmount = "";
+  List<Map<String, dynamic>> transactions = [];
   List<String> cats = [];
+
   void fetchUserData() async {
     final OnboardingDataManager dataManager = OnboardingDataManager();
     Map<String, dynamic> userdata = await dataManager.readFile() ?? {};
     final String tempHolder = userdata['name'] as String;
     setState(() => username = tempHolder.split(" ")[0]);
-    /*final double tempBudget = userdata['budget'];
-    final String format = settingsData['currency_value'] ?? "standard";
-    if (mounted) {
-      setState(() {
-        amount = bankServices.formatAmount(tempBudget, format);
-      });
-    }*/
-    // amount = bankServices.formatAmount(tempBudget, format);
   }
 
   @override
@@ -47,6 +42,7 @@ class _DashboardState extends State<Dashboard> {
     super.initState();
     obData = fetchObData();
     fetchUserData();
+    fetchTrData();
     startWorker();
   }
 
@@ -75,6 +71,34 @@ class _DashboardState extends State<Dashboard> {
       });
     });
   }
+
+  Future<void> addTransaction(Map<String, dynamic> data) async {
+    final FileManager fileManager = FileManager(fileName: "trnsc-dt", keyName: "trnsc-key");
+    final categoryName = data['isDebit'] ? expNameLocate(data['category']) : incNameLocate(data['category']);
+    data['category'] = categoryName;
+
+    await fileManager.addTransaction(data);
+    final List<Map<String, dynamic>>? dataFetched = await fileManager.readFile();
+    if (dataFetched != null) {
+      for (var item in dataFetched) {
+        final categoryId = item['isDebit'] ? expIdLocate(item['category']) : incIdLocate(item['category']);
+        item['category'] = categoryId;
+      }
+    }
+    setState(() => transactions = dataFetched ?? myTransactions);
+  }
+  Future<void> fetchTrData() async {
+    final FileManager fileManager = FileManager(fileName: "trnsc-dt", keyName: "trnsc-key");
+    final List<Map<String, dynamic>>? dataFetched = await fileManager.readFile();
+    if (dataFetched != null) {
+      for (var item in dataFetched) {
+        final categoryId = item['isDebit'] ? expIdLocate(item['category']) : incIdLocate(item['category']);
+        item['category'] = categoryId;
+      }
+    }
+    setState(() => transactions = dataFetched ?? myTransactions);
+  }
+
 
   Future<Map<String, dynamic>> fetchObData() async {
     final OnboardingDataManager manager = OnboardingDataManager();
@@ -229,10 +253,11 @@ class _DashboardState extends State<Dashboard> {
                               transactionModal(
                                 context,
                                 TransactionType.expense,
-                                (saveData) {
+                                (saveData) async {
                                   setState(() {
                                     myTransactions.insert(0, saveData);
                                   });
+                                  await addTransaction(saveData);
                                 },
                               );
                             },
@@ -248,10 +273,11 @@ class _DashboardState extends State<Dashboard> {
                               transactionModal(
                                 context,
                                 TransactionType.income,
-                                (saveData) {
+                                (saveData) async {
                                   setState(() {
                                     myTransactions.insert(0, saveData);
                                   });
+                                  await addTransaction(saveData);
                                 },
                               );
                             },
@@ -291,7 +317,7 @@ class _DashboardState extends State<Dashboard> {
             ),
             SliverList(
               delegate: SliverChildBuilderDelegate((context, index) {
-                final transaction = myTransactions[index];
+                final transaction = transactions[index];
                 final bool isDebit = transaction["isDebit"];
                 final String title = transaction["title"];
                 final String time = transaction["time"];
@@ -310,7 +336,7 @@ class _DashboardState extends State<Dashboard> {
                       ? TransactionType.expense
                       : TransactionType.income,
                 );
-              }, childCount: myTransactions.length),
+              }, childCount: transactions.length),
             ),
           ],
         ),
