@@ -89,8 +89,9 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         setState(() => _isLocked = true);
       }
     }
-    if (state == AppLifecycleState.resumed && _isLocked && !_isAuthenticating)
+    if (state == AppLifecycleState.resumed && _isLocked && !_isAuthenticating) {
       _triggerReAuth();
+    }
   }
 
   Future<void> _triggerReAuth() async {
