@@ -374,7 +374,7 @@ class _DashboardState extends State<Dashboard> {
                       ? TransactionType.expense
                       : TransactionType.income,
                 );
-              }, childCount: transactions.length),
+              }, childCount: 3),
             ),
           ],
         ),
