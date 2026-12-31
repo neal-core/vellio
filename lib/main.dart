@@ -15,7 +15,11 @@ Future<bool> authenticateUser() async {
   final canAuth = biom || await auth.isDeviceSupported();
   if (!canAuth) return true;
   try {
-    return await auth.authenticate(localizedReason: "Authenticate to open Vellio", biometricOnly: false, sensitiveTransaction: true);
+    return await auth.authenticate(
+      localizedReason: "Authenticate to open Vellio",
+      biometricOnly: false,
+      sensitiveTransaction: true,
+    );
   } catch (e) {
     return false;
   }
@@ -70,19 +74,25 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) async {
     super.didChangeAppLifecycleState(state);
     if (state == AppLifecycleState.paused) {
-      final FileManager fileManager = FileManager(fileName: "stn-dt", keyName: "stn-key");
+      final FileManager fileManager = FileManager(
+        fileName: "stn-dt",
+        keyName: "stn-key",
+      );
       final Map<String, dynamic> data = await fileManager.readFile();
       bool appLock = data["app_lock"] ?? false;
       if (appLock) {
         setState(() => _isLocked = true);
       }
     }
-    if (state == AppLifecycleState.resumed && _isLocked && !_isAuthenticating) _triggerReAuth();
+    if (state == AppLifecycleState.resumed && _isLocked && !_isAuthenticating)
+      _triggerReAuth();
   }
+
   Future<void> _triggerReAuth() async {
     _isAuthenticating = true;
     bool authenticated = await authenticateUser();
@@ -91,15 +101,30 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       setState(() => _isLocked = false);
     }
   }
+
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<ThemeMode>(valueListenable: themeNotif, builder: (context, currentMode, child) {
-      return MaterialApp(title: "Vellio", theme: lightTheme, darkTheme: darkTheme, themeMode: currentMode, home: widget.syncComplete ? const Dashboard() : const NameInput(), initialRoute: '/', builder: (context, child) {
-        return Stack(children: [
-          child!,
-          if (_isLocked) Positioned.fill(child: LockScreen(onUnlock: _triggerReAuth))
-        ],);
-      },);
-    });
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: themeNotif,
+      builder: (context, currentMode, child) {
+        return MaterialApp(
+          title: "Vellio",
+          theme: lightTheme,
+          darkTheme: darkTheme,
+          themeMode: currentMode,
+          home: widget.syncComplete ? const Dashboard() : const NameInput(),
+          initialRoute: '/',
+          builder: (context, child) {
+            return Stack(
+              children: [
+                child!,
+                if (_isLocked)
+                  Positioned.fill(child: LockScreen(onUnlock: _triggerReAuth)),
+              ],
+            );
+          },
+        );
+      },
+    );
   }
 }

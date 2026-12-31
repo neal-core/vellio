@@ -68,12 +68,13 @@ class FileManager {
       case "trnsc-dt":
         final decodedData = jsonDecode(extractedData);
         return List<Map<String, dynamic>>.from(
-          decodedData.map((item) => Map<String, dynamic>.from(item as Map))
+          decodedData.map((item) => Map<String, dynamic>.from(item as Map)),
         );
       default:
         return null;
     }
   }
+
   Future<void> addTransaction(Map<String, dynamic> data) async {
     final file = await getFile;
     final key = await getKey;
@@ -85,7 +86,10 @@ class FileManager {
         try {
           final List<String> payload = initialData.split(":");
           final iv = enc.IV.fromBase64(payload[0]);
-          final encryptedData = encrypter.decrypt(enc.Encrypted.fromBase64(payload[1]), iv: iv);
+          final encryptedData = encrypter.decrypt(
+            enc.Encrypted.fromBase64(payload[1]),
+            iv: iv,
+          );
           currentTransactions = jsonDecode(encryptedData);
         } catch (e) {
           currentTransactions = [];

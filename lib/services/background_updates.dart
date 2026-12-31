@@ -15,7 +15,8 @@ class BackgroundUpdates {
       keyName: "stn-key",
     );
     while (true) {
-      final Map<String, dynamic> settingsData = await fileManager.readFile() ?? {};
+      final Map<String, dynamic> settingsData =
+          await fileManager.readFile() ?? {};
       Map<String, dynamic> userData = await dataManager.readFile() ?? {};
       final String payload =
           "${settingsData["currency_value"] ?? "standard"}--${userData["balance"] ?? 0.00}";

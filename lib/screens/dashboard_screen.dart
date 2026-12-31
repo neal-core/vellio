@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 // import 'package:flutter/material.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
+import 'package:vellio/components/all_transactions.dart';
 import 'package:vellio/components/quick_action_button.dart';
 import 'package:vellio/components/transaction_card.dart';
 import 'package:vellio/components/transaction_dialog.dart';
@@ -29,6 +30,8 @@ class _DashboardState extends State<Dashboard> {
   late String formattedAmount = "";
   List<Map<String, dynamic>> transactions = [];
   List<String> cats = [];
+  late String amtFormat = "standard";
+
 
   void fetchUserData() async {
     final OnboardingDataManager dataManager = OnboardingDataManager();
@@ -64,6 +67,7 @@ class _DashboardState extends State<Dashboard> {
     receivePort.listen((data) {
       final List<String> dataSplit = data.split("--");
       final format = dataSplit[0];
+      setState(() => amtFormat = format);
       final value = double.parse(dataSplit[1]);
       if (!mounted) return;
       setState(() {
@@ -73,41 +77,64 @@ class _DashboardState extends State<Dashboard> {
   }
 
   Future<void> addTransaction(Map<String, dynamic> data) async {
-    final FileManager fileManager = FileManager(fileName: "trnsc-dt", keyName: "trnsc-key");
+    final FileManager fileManager = FileManager(
+      fileName: "trnsc-dt",
+      keyName: "trnsc-key",
+    );
     final OnboardingDataManager dataManager = OnboardingDataManager();
     final Map<String, dynamic> transactionData = data;
-    final categoryName = transactionData['isDebit'] ? expNameLocate(transactionData['category']) : incNameLocate(transactionData['category']);
+    final categoryName = transactionData['isDebit']
+        ? expNameLocate(transactionData['category'])
+        : incNameLocate(transactionData['category']);
     transactionData['category'] = categoryName;
 
     await fileManager.addTransaction(transactionData);
     final Map<String, dynamic>? userData = await dataManager.readFile();
     if (userData != null) {
-      final double balance = (userData['balance'] as num?)?.toDouble() ?? (userData['budget'] as num?)?.toDouble() ?? 0.00;
+      final double balance =
+          (userData['balance'] as num?)?.toDouble() ??
+          (userData['budget'] as num?)?.toDouble() ??
+          0.00;
       final double amt = (data['amount'] as num).toDouble();
       final double newBal = data['isDebit'] ? (balance - amt) : (balance + amt);
-      await dataManager.writeFile(name: userData['name'] as String, categories: List<String>.from(userData['categories'] ?? []), trackMethod: userData['track_method'] as String, budget: (userData['budget'] as num).toDouble(), balance: newBal);
+      await dataManager.writeFile(
+        name: userData['name'] as String,
+        categories: List<String>.from(userData['categories'] ?? []),
+        trackMethod: userData['track_method'] as String,
+        budget: (userData['budget'] as num).toDouble(),
+        balance: newBal,
+      );
     }
-    final List<Map<String, dynamic>>? dataFetched = await fileManager.readFile();
+    final List<Map<String, dynamic>>? dataFetched = await fileManager
+        .readFile();
     if (dataFetched != null) {
       for (var item in dataFetched) {
-        final categoryId = item['isDebit'] ? expIdLocate(item['category']) : incIdLocate(item['category']);
-        item['category'] = categoryId;
-      }
-    }
-    setState(() => transactions = dataFetched ?? myTransactions);
-  }
-  Future<void> fetchTrData() async {
-    final FileManager fileManager = FileManager(fileName: "trnsc-dt", keyName: "trnsc-key");
-    final List<Map<String, dynamic>>? dataFetched = await fileManager.readFile();
-    if (dataFetched != null) {
-      for (var item in dataFetched) {
-        final categoryId = item['isDebit'] ? expIdLocate(item['category']) : incIdLocate(item['category']);
+        final categoryId = item['isDebit']
+            ? expIdLocate(item['category'])
+            : incIdLocate(item['category']);
         item['category'] = categoryId;
       }
     }
     setState(() => transactions = dataFetched ?? myTransactions);
   }
 
+  Future<void> fetchTrData() async {
+    final FileManager fileManager = FileManager(
+      fileName: "trnsc-dt",
+      keyName: "trnsc-key",
+    );
+    final List<Map<String, dynamic>>? dataFetched = await fileManager
+        .readFile();
+    if (dataFetched != null) {
+      for (var item in dataFetched) {
+        final categoryId = item['isDebit']
+            ? expIdLocate(item['category'])
+            : incIdLocate(item['category']);
+        item['category'] = categoryId;
+      }
+    }
+    setState(() => transactions = dataFetched ?? myTransactions);
+  }
 
   Future<Map<String, dynamic>> fetchObData() async {
     final OnboardingDataManager manager = OnboardingDataManager();
@@ -314,7 +341,9 @@ class _DashboardState extends State<Dashboard> {
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     TextButton(
-                      onPressed: () {},
+                      onPressed: () {
+                        allTransactionsSheet(context, transactions, isDark, amtFormat);
+                      },
                       child: Text(
                         "View All",
                         style: Theme.of(context).textTheme.titleSmall,

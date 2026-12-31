@@ -33,6 +33,11 @@ final ThemeData lightTheme = ThemeData(
       fontSize: 17,
       fontFamily: "Gadugi",
     ),
+    labelMedium: const TextStyle(
+      fontSize: 18,
+      fontWeight: FontWeight.w600,
+      color: Color(0xFF1E293B),
+    ),
     labelLarge: const TextStyle(
       fontSize: 18,
       fontWeight: FontWeight.w600,
@@ -41,6 +46,11 @@ final ThemeData lightTheme = ThemeData(
     bodyLarge: const TextStyle(
       fontWeight: FontWeight.w600,
       color: Color(0xFF797C9E),
+    ),
+    bodyMedium: TextStyle(
+      fontWeight: FontWeight.w500,
+      fontSize: 13,
+      color: Colors.grey[600],
     ),
     bodySmall: const TextStyle(fontWeight: FontWeight.w400, color: Colors.grey),
   ),
@@ -93,6 +103,11 @@ final ThemeData darkTheme = ThemeData(
       fontWeight: FontWeight.w600,
       color: Color(0xFFCCD2FF),
     ),
+    labelMedium: const TextStyle(
+      fontSize: 18,
+      fontWeight: FontWeight.w600,
+      color: Colors.white,
+    ),
     labelSmall: TextStyle(
       color: Colors.grey[500],
       fontSize: 17,
@@ -102,6 +117,11 @@ final ThemeData darkTheme = ThemeData(
       fontWeight: FontWeight.w600,
       color: Color(0xFFCCD2FF),
     ),
+    bodyMedium: TextStyle(
+      fontWeight: FontWeight.w500,
+      color: Colors.grey[400],
+      fontSize: 13,
+    ),
     bodySmall: TextStyle(
       fontWeight: FontWeight.w400,
       // color: Color(0xFF9AA4FF),
@@ -109,7 +129,7 @@ final ThemeData darkTheme = ThemeData(
     ),
   ),
   cardTheme: CardThemeData(
-    color: Color(0xFF545EA6),
+    color: Color(0xFF1E293B),
     surfaceTintColor: Color(0xFF2F3150),
     elevation: 6.0,
   ),
