@@ -28,6 +28,7 @@ final List<String> months = [
 void transactionModal(
   BuildContext context,
   TransactionType transactionType,
+  double balance,
   Function(Map<String, dynamic>) saveFn,
 ) {
   final TextEditingController titleController = TextEditingController();
@@ -92,7 +93,7 @@ void transactionModal(
                       labelText: "Title",
                       keyboardType: TextInputType.text,
                       textController: titleController,
-                      changeFn: (String value) {
+                     changeFn: (String value) {
                         setDialogState(() {
                           title = value;
                         });
@@ -116,10 +117,10 @@ void transactionModal(
                       successCondition: successConditioner(
                         amount,
                         null,
-                        500.00,
-                      ),
+                        100.00,
+                      ) && (transactionType == TransactionType.expense && amount <= balance),
                       errorText:
-                          "Invalid amount entered. Min. amount is 500.00",
+                      transactionType == TransactionType.expense ? (balance >= 150 ? "Please enter a value within your budget. Min. amount is 100.00" : "Your balance is too low to make this transaction. ") : "Min amount is 100.00",
                       prefixText: '₦ ',
                       prefixCol: Theme.of(context).textTheme.titleMedium?.color,
                       inputFormatters: [
@@ -170,7 +171,7 @@ void transactionModal(
                       },
                       submitReq:
                           (successConditioner(title, 4) &&
-                          successConditioner(amount, null, 500.00) &&
+                          successConditioner(amount, null, 100.00) && (transactionType == TransactionType.expense && amount < balance) &&
                           successConditioner(selectedCategory, 2)),
                       btnTxt: "Save $titleComp",
                     ),

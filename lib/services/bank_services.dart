@@ -53,4 +53,29 @@ class BankServices {
         return NumberFormat("#,##0.00").format(amount);
     }
   }
+
+  double calculateFees(double amount, String bankId) {
+    double fees = 0.0;
+    switch (bankId) {
+      case 'access':
+        if (amount > 3000) {
+          fees += 10.0;
+        } else if (amount > 15000) {
+          fees += 75.0;
+        } else if (amount > 120000) {
+          fees += 100.0;
+        }
+        break;
+        case 'alpha_morgan':
+          if (amount > 500) {
+            fees += 10.75;
+          } else if (amount > 5000) {
+            fees += 26.88;
+          } else if (amount > 50000) {
+            fees += 53.75;
+          }
+          break;
+    }
+    return fees;
+  }
 }
