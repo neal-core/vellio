@@ -1,43 +1,14 @@
 import 'package:intl/intl.dart';
+import 'package:vellio/components/transaction_dialog.dart';
+import 'package:vellio/data/bank_data.dart';
+import 'package:vellio/services/file_manager.dart';
+
+
 
 class BankServices {
-  static const _bankLogoPath = "assets/logos/banks";
-  List<Map<String, dynamic>> bankList = [
-    {
-      'id': 'access',
-      'name': 'Access Bank Plc',
-      'icon': '$_bankLogoPath/access.png',
-    },
-    {
-      'id': 'alpha_morgan',
-      'name': 'Alpha Morgan Bank',
-      'icon': '$_bankLogoPath/alpha_morgan.png',
-    },
-    {'id': 'citi', 'name': 'Citibank Ltd', 'icon': '$_bankLogoPath/citi.png'},
-    {'id': 'eco', 'name': 'Ecobank Plc', 'icon': '$_bankLogoPath/eco.png'},
-    {
-      'id': 'fidelity',
-      'name': 'Fidelity Bank Plc',
-      'icon': '$_bankLogoPath/fidelity.png',
-    },
-    {
-      'id': 'first',
-      'name': 'First Bank Nigeria Ltd',
-      'icon': '$_bankLogoPath/first_bank.png',
-    },
-    {
-      'id': 'fcmb',
-      'name': 'First City Monument Bank',
-      'icon': '$_bankLogoPath/fcmb.png',
-    },
-    {
-      'id': 'globus',
-      'name': 'Globus Bank Ltd',
-      'icon': '$_bankLogoPath/globus.png',
-    },
-  ];
+  final BankData bankData = BankData();
   String getNameById(String id) {
-    final bankLocation = bankList.firstWhere((bank) => bank['id'] == id);
+    final bankLocation = bankData.bankList.firstWhere((bank) => bank['id'] == id);
     return bankLocation['name'];
   }
 
@@ -54,27 +25,41 @@ class BankServices {
     }
   }
 
-  double calculateFees(double amount, String bankId) {
+  Future<double> calculateFees(double amount, String bankId, TransactionType transactionType) async {
+    final FileManager settingsManager = FileManager(fileName: "stn-dt", keyName: "stn-key");
+    final Map<String, dynamic>? settingsReq = await settingsManager.readFile();
+    final Map<String, dynamic> settingsData = settingsReq ?? {};
+    final bool calculateFees = settingsData['calculate_fees'] ?? false;
     double fees = 0.0;
-    switch (bankId) {
-      case 'access':
-        if (amount > 3000) {
+    if (amount <= 0) return 0.0;
+    if (transactionType == TransactionType.income) return 0.0;
+    if (!calculateFees) return 0.0;
+    final userBank = bankData.bankList.firstWhere((bank) => bank['id'] == bankId);
+    final BankTiers bankTier =  userBank['tier'];
+    switch (bankTier) {
+      case BankTiers.subsidized:
+        if (amount >= 10000) {
+          fees += 50.0;
+        }
+        break;
+      case BankTiers.standard:
+        if (amount > 5000) {
           fees += 10.0;
-        } else if (amount > 15000) {
-          fees += 75.0;
-        } else if (amount > 120000) {
+        } else if (amount >= 10000) {
+          fees += 60.0;
+        } else if (amount >= 50000) {
           fees += 100.0;
         }
         break;
-        case 'alpha_morgan':
-          if (amount > 500) {
-            fees += 10.75;
-          } else if (amount > 5000) {
-            fees += 26.88;
-          } else if (amount > 50000) {
-            fees += 53.75;
-          }
-          break;
+        case BankTiers.premium:
+        if (amount > 5000) {
+          fees += 10.75;
+        } else if (amount >= 10000) {
+          fees += 64.5;
+        } else if (amount >= 50000) {
+          fees += 107.5;
+        }
+        break;
     }
     return fees;
   }

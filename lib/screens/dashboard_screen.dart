@@ -27,11 +27,11 @@ class _DashboardState extends State<Dashboard> {
   late Future<Map<String, dynamic>> obData;
   late String username = "...";
   late String amount = "0.0";
+  late String balance = "0.0";
   late String formattedAmount = "";
   List<Map<String, dynamic>> transactions = [];
   List<String> cats = [];
   late String amtFormat = "standard";
-
 
   void fetchUserData() async {
     final OnboardingDataManager dataManager = OnboardingDataManager();
@@ -72,6 +72,7 @@ class _DashboardState extends State<Dashboard> {
       if (!mounted) return;
       setState(() {
         amount = bankServices.formatAmount(value, format);
+        balance = bankServices.formatAmount(value, "standard");
       });
     });
   }
@@ -81,7 +82,9 @@ class _DashboardState extends State<Dashboard> {
       fileName: "trnsc-dt",
       keyName: "trnsc-key",
     );
+    final FileManager settingsManager = FileManager(fileName: "stn-dt", keyName: "stn-key");
     final OnboardingDataManager dataManager = OnboardingDataManager();
+    final BankServices bankServices = BankServices();
     final Map<String, dynamic> transactionData = data;
     final categoryName = transactionData['isDebit']
         ? expNameLocate(transactionData['category'])
@@ -90,6 +93,8 @@ class _DashboardState extends State<Dashboard> {
 
     await fileManager.addTransaction(transactionData);
     final Map<String, dynamic>? userData = await dataManager.readFile();
+    final Map<String, dynamic>? settingsReq = await settingsManager.readFile();
+    final Map<String, dynamic> settingsData = settingsReq ?? {};
     if (userData != null) {
       final double balance =
           (userData['balance'] as num?)?.toDouble() ??
@@ -97,12 +102,14 @@ class _DashboardState extends State<Dashboard> {
           0.00;
       final double amt = (data['amount'] as num).toDouble();
       final double newBal = data['isDebit'] ? (balance - amt) : (balance + amt);
+      final double calculatedFees = await bankServices.calculateFees(amt, settingsData['bank'] ?? 'access', transactionData['isDebit'] ? TransactionType.expense : TransactionType.income);
+      final double chargedBal = newBal - calculatedFees;
       await dataManager.writeFile(
         name: userData['name'] as String,
         categories: List<String>.from(userData['categories'] ?? []),
         trackMethod: userData['track_method'] as String,
         budget: (userData['budget'] as num).toDouble(),
-        balance: newBal,
+        balance: chargedBal,
       );
     }
     final List<Map<String, dynamic>>? dataFetched = await fileManager
@@ -289,6 +296,7 @@ class _DashboardState extends State<Dashboard> {
                               transactionModal(
                                 context,
                                 TransactionType.expense,
+                                double.tryParse(amount) ?? 0.00,
                                 (saveData) async {
                                   setState(() {
                                     myTransactions.insert(0, saveData);
@@ -309,6 +317,7 @@ class _DashboardState extends State<Dashboard> {
                               transactionModal(
                                 context,
                                 TransactionType.income,
+                                double.tryParse(amount) ?? 0.00,
                                 (saveData) async {
                                   setState(() {
                                     myTransactions.insert(0, saveData);
@@ -342,7 +351,12 @@ class _DashboardState extends State<Dashboard> {
                     ),
                     TextButton(
                       onPressed: () {
-                        allTransactionsSheet(context, transactions, isDark, amtFormat);
+                        allTransactionsSheet(
+                          context,
+                          transactions,
+                          isDark,
+                          amtFormat,
+                        );
                       },
                       child: Text(
                         "View All",

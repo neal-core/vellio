@@ -5,6 +5,7 @@ import 'package:vellio/components/forward_arrow.dart';
 import 'package:vellio/components/list_modal.dart';
 import 'package:vellio/components/ln_snackbar.dart';
 import 'package:vellio/components/settings_tile.dart';
+import 'package:vellio/data/bank_data.dart';
 import 'package:vellio/screens/settings_card.dart';
 import 'package:vellio/services/bank_services.dart';
 import 'package:vellio/services/color_manager.dart';
@@ -172,54 +173,6 @@ class _SettingsState extends State<SettingsScreen> {
           ListView(
             padding: const EdgeInsets.all(24.0),
             children: [
-              /*Text(
-                "Automation",
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              SizedBox(height: 12.0),
-              Container(
-                decoration: BoxDecoration(
-                  color: colorManager.themeColSet(0xFFFFFFFF, 0xFF1E293B),
-                  borderRadius: BorderRadius.circular(16.0),
-                  boxShadow: isDark
-                      ? null
-                      : [
-                          BoxShadow(
-                            color: Color(0x04000000),
-                            blurRadius: 10,
-                            offset: const Offset(0, 10),
-                          ),
-                        ],
-                  border: isDark ? Border.all(color: Color(0x08FFFFFF)) : null,
-                ),
-                child: Column(
-                  children: [
-                    ListTile(
-                      leading: Container(
-                        padding: const EdgeInsets.all(8.0),
-                        decoration: BoxDecoration(
-                          color: colorManager.themeColSet(
-                            0x197D70C9,
-                            0x197D70C9,
-                          ),
-                          borderRadius: BorderRadius.circular(8.0),
-                        ),
-                        child: Icon(
-                          Icons.account_balance,
-                          color: colorManager.themeColSet(
-                            0xFF7D70C9,
-                            0xFF9CA5E6,
-                          ),
-                        ),
-                      ),
-                      title: Text(
-                        "Primary Bank",
-                        style: Theme.of(context).textTheme.bodyLarge,
-                      ),
-                    ),
-                  ],
-                ),
-              ),*/
               SettingsCard(
                 title: 'Automation',
                 children: [
@@ -229,9 +182,10 @@ class _SettingsState extends State<SettingsScreen> {
                     subtitle: selectedBankName,
                     trailingWidget: forwardArrow,
                     submitFn: () async {
+                      final BankData bankData = BankData();
                       final BankServices bankServices = BankServices();
                       final ListModal listModal = ListModal(
-                        modalValue: bankServices.bankList,
+                        modalValue: bankData.bankList,
                         title: "Select a Primary Bank",
                         ctx: context,
                         defaultValue: selectedBank,

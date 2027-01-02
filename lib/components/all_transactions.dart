@@ -8,9 +8,7 @@ import 'package:vellio/services/color_manager.dart';
 
 class AllTransactions {
   final Map<String, dynamic> data;
-  const AllTransactions({
-    required this.data
-  });
+  const AllTransactions({required this.data});
 }
 
 void allTransactionsSheet(
@@ -71,16 +69,14 @@ class _AllTransactionsState extends State<AllTransactionsModal> {
 
   List<Map<String, dynamic>> get _filteredList {
     if (_query.isEmpty) return widget.transactions;
-    return widget.transactions
-        .where(
-          (trx) {
-            final dynamic category = trx['category'];
-            final String categoryName = trx['isDebit'] ? expNameLocate(category) : incNameLocate(category);
-            return trx['title'].toLowerCase().contains(_query) ||
-                categoryName.toLowerCase().contains(_query);
-          }
-        )
-        .toList();
+    return widget.transactions.where((trx) {
+      final dynamic category = trx['category'];
+      final String categoryName = trx['isDebit']
+          ? expNameLocate(category)
+          : incNameLocate(category);
+      return trx['title'].toLowerCase().contains(_query) ||
+          categoryName.toLowerCase().contains(_query);
+    }).toList();
   }
 
   @override
@@ -225,11 +221,22 @@ class _AllTransactionsState extends State<AllTransactionsModal> {
                           final String title = trx['title'];
                           final dynamic rawCat = trx['category'];
                           final bool isDebit = trx['isDebit'];
-                          final String category = isDebit ? expNameLocate(rawCat) : incNameLocate(rawCat);
-                          final String strAmt = "${isDebit ? "-" : "+"}₦${widget.formatAmount((trx['amount'] as num?)?.toDouble() ?? 0.00)}";
-                          final TransactionType transactionType = isDebit ? TransactionType.expense : TransactionType.income;
+                          final String category = isDebit
+                              ? expNameLocate(rawCat)
+                              : incNameLocate(rawCat);
+                          final String strAmt =
+                              "${isDebit ? "-" : "+"}₦${widget.formatAmount((trx['amount'] as num?)?.toDouble() ?? 0.00)}";
+                          final TransactionType transactionType = isDebit
+                              ? TransactionType.expense
+                              : TransactionType.income;
                           final String time = trx['time'];
-                          return TransactionCard(title: title, amount: strAmt, category: category, time: time, transactionType: transactionType);
+                          return TransactionCard(
+                            title: title,
+                            amount: strAmt,
+                            category: category,
+                            time: time,
+                            transactionType: transactionType,
+                          );
                         },
                       ),
               ),

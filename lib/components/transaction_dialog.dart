@@ -93,7 +93,7 @@ void transactionModal(
                       labelText: "Title",
                       keyboardType: TextInputType.text,
                       textController: titleController,
-                     changeFn: (String value) {
+                      changeFn: (String value) {
                         setDialogState(() {
                           title = value;
                         });
@@ -114,13 +114,15 @@ void transactionModal(
                           amount = double.parse(value);
                         });
                       },
-                      successCondition: successConditioner(
-                        amount,
-                        null,
-                        100.00,
-                      ) && (transactionType == TransactionType.expense && amount <= balance),
-                      errorText:
-                      transactionType == TransactionType.expense ? (balance >= 150 ? "Please enter a value within your budget. Min. amount is 100.00" : "Your balance is too low to make this transaction. ") : "Min amount is 100.00",
+                      successCondition:
+                          successConditioner(amount, null, 100.00) &&
+                          (transactionType == TransactionType.expense &&
+                              amount <= balance),
+                      errorText: transactionType == TransactionType.expense
+                          ? (balance >= 150
+                                ? "Please enter a value within your budget. Min. amount is 100.00"
+                                : "Your balance is too low to make this transaction. ")
+                          : "Min amount is 100.00",
                       prefixText: '₦ ',
                       prefixCol: Theme.of(context).textTheme.titleMedium?.color,
                       inputFormatters: [
@@ -171,7 +173,9 @@ void transactionModal(
                       },
                       submitReq:
                           (successConditioner(title, 4) &&
-                          successConditioner(amount, null, 100.00) && (transactionType == TransactionType.expense && amount < balance) &&
+                          successConditioner(amount, null, 100.00) &&
+                          (transactionType == TransactionType.expense &&
+                              amount < balance) &&
                           successConditioner(selectedCategory, 2)),
                       btnTxt: "Save $titleComp",
                     ),
